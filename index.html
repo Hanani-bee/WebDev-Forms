@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nyota PopMart Checkout</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --primary: #FFD700;    /* Golden Yellow */
+  --secondary: #8B4513;  /* Saddle Brown */
+  --accent: #DAA520;     /* Goldenrod */
+  --light: #FFF8DC;      /* Cornsilk */
+  --dark: #5D4037;       /* Dark Brown */
+  --text: #3E2723;       /* Very Dark Brown */
+  --success: #4CAF50;
+  --error: #D32F2F;
+  --warning: #FF8F00;
+}
+
+body {
+  background: linear-gradient(135deg, #FFFDE7 0%, #FFF8E1 100%);
+  color: var(--text);
+  line-height: 1.5;
+  padding: 20px;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Nunito', sans-serif;
+}
+
+.checkout-container {
+  display: flex;
+  max-width: 1000px;
+  width: 100%;
+  background-color: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(139, 69, 19, 0.15);
+  overflow: hidden;
+  min-height: 650px;
+}
+
+/* Left Panel - Order Summary */
+.order-summary {
+  flex: 1;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+  color: var(--dark);
+  padding: 25px;
+  display: flex;
+  flex-direction: column;
+}
+
+.order-header {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.order-header h1 {
+  font-size: 24px;
+  font-weight: 800;
+  margin-bottom: 5px;
+  letter-spacing: 0.5px;
+}
+
+.order-header p {
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.cart-items {
+  flex: 1;
+  overflow-y: auto;
+  margin: 15px 0;
+  padding-right: 10px;
+}
+
+.cart-item {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 12px;
+  transition: all 0.3s ease;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.cart-item:hover {
+  background: rgba(255, 255, 255, 0.4);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(139, 69, 19, 0.1);
+}
+
+.item-image {
+  width: 60px;
+  height: 60px;
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 8px;
+  margin-right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+.item-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.item-image .fallback {
+  color: var(--dark);
+  font-size: 20px;
+}
+
+.item-details {
+  flex: 1;
+}
+
+.item-name {
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.item-price {
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+.quantity-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.quantity-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(139, 69, 19, 0.2);
+  border: none;
+  color: var(--dark);
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  transition: all 0.2s ease;
+}
+
+.quantity-btn:hover {
+  background: rgba(139, 69, 19, 0.3);
+}
+
+.remove-btn {
+  background: none;
+  border: none;
+  color: var(--dark);
+  cursor: pointer;
+  font-size: 12px;
+  margin-left: 8px;
+  opacity: 0.7;
+  transition: all 0.2s ease;
+}
+
+.remove-btn:hover {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.order-total {
+  border-top: 1px solid rgba(139, 69, 19, 0.3);
+  padding-top: 15px;
+  margin-top: 10px;
+}
+
+.total-line {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.total-line.final {
+  font-weight: 700;
+  font-size: 16px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(139, 69, 19, 0.3);
+}
+
+/* Right Panel - Checkout Form */
+.checkout-form {
+  flex: 1.2;
+  padding: 25px;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--light);
+}
+
+.form-header {
+  margin-bottom: 20px;
+}
+
+.form-header h2 {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--secondary);
+  margin-bottom: 5px;
+}
+
+.form-header p {
+  font-size: 14px;
+  color: var(--text);
+  opacity: 0.7;
+}
+
+.form-group {
+  margin-bottom: 18px;
+}
+
+label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+  color: var(--text);
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 2px solid #E0D6C9;
+  border-radius: 8px;
+  font-size: 14px;
+  background-color: #fff;
+  transition: all 0.3s ease;
+  font-family: 'Nunito', sans-serif;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(218, 165, 32, 0.1);
+}
+
+.error {
+  color: var(--error);
+  font-size: 12px;
+  margin-top: 4px;
+  display: none;
+  font-weight: 600;
+}
+
+.success {
+  color: var(--success);
+  font-size: 14px;
+  text-align: center;
+  margin-top: 15px;
+  display: none;
+  padding: 10px;
+  background-color: rgba(76, 175, 80, 0.1);
+  border: 1px solid var(--success);
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.payment-methods {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.payment-method {
+  flex: 1;
+  border: 2px solid #E0D6C9;
+  border-radius: 8px;
+  padding: 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 12px;
+  background: white;
+}
+
+.payment-method:hover {
+  border-color: var(--accent);
+}
+
+.payment-method.selected {
+  border-color: var(--secondary);
+  background-color: rgba(139, 69, 19, 0.05);
+}
+
+.age-warning {
+  background-color: rgba(255, 143, 0, 0.1);
+  border: 1px solid var(--warning);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--warning);
+  text-align: center;
+}
+
+button {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+  color: var(--dark);
+  border: none;
+  padding: 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  width: 100%;
+  margin-top: 15px;
+  font-weight: 700;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 0 rgba(139, 69, 19, 0.3);
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 rgba(139, 69, 19, 0.3);
+}
+
+button:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 0 rgba(139, 69, 19, 0.3);
+}
+
+.required::after {
+  content: " *";
+  color: var(--error);
+}
+
+.loading {
+  display: none;
+  text-align: center;
+  margin: 15px 0;
+}
+
+.spinner {
+  width: 30px;
+  height: 30px;
+  border: 3px solid #E0D6C9;
+  border-top: 3px solid var(--primary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 10px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.progress-bar {
+  height: 6px;
+  background-color: #E0D6C9;
+  border-radius: 3px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+.progress {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  width: 0%;
+  transition: width 0.5s ease;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .checkout-container {
+    flex-direction: column;
+    max-width: 500px;
+  }
+  
+  .order-summary {
+    order: 2;
+  }
+  
+  .checkout-form {
+    order: 1;
+  }
+  
+  .payment-methods {
+    flex-direction: column;
+  }
+}
+
+/* Scrollbar Styling */
+.cart-items::-webkit-scrollbar {
+  width: 6px;
+}
+
+.cart-items::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 10px;
+}
+
+.cart-items::-webkit-scrollbar-thumb {
+  background: rgba(139, 69, 19, 0.3);
+  border-radius: 10px;
+}
+
+.cart-items::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 69, 19, 0.5);
+}
+</style>
+</head>
+<body>
+<div class="checkout-container">
+  <!-- Left Panel - Order Summary -->
+  <div class="order-summary">
+    <div class="order-header">
+      <h1>Order Summary</h1>
+      <p>Pag check out na!!!</p>
+    </div>
+    
+    <div class="cart-items">
+      <div class="cart-item">
+        <div class="item-image">
+          <img src="Fluff.jpg" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <div class="fallback" style="display: none;">🌟</div>
+        </div>
+        <div class="item-details">
+          <div class="item-name">Nyota's Fluffy Life Series Figures</div>
+          <div class="item-price">₱600</div>
+        </div>
+        <div class="quantity-controls">
+          <button class="quantity-btn minus">-</button>
+          <span class="quantity">1</span>
+          <button class="quantity-btn plus">+</button>
+          <button class="remove-btn"><i class="fas fa-trash"></i></button>
+        </div>
+      </div>
+      
+      <div class="cart-item">
+        <div class="item-image">
+          <img src="Grow Series.jpg" alt="Nyota Mystery Blind Box" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <div class="fallback" style="display: none;">🎁</div>
+        </div>
+        <div class="item-details">
+          <div class="item-name">Nyota Growing up by Your Way Series Figures</div>
+          <div class="item-price">₱600</div>
+        </div>
+        <div class="quantity-controls">
+          <button class="quantity-btn minus">-</button>
+          <span class="quantity">1</span>
+          <button class="quantity-btn plus">+</button>
+          <button class="remove-btn"><i class="fas fa-trash"></i></button>
+        </div>
+      </div>
+      
+      <div class="cart-item">
+        <div class="item-image">
+          <img src="Seasons.jpg" alt="Special Edition Display Case" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <div class="fallback" style="display: none;">📦</div>
+        </div>
+        <div class="item-details">
+          <div class="item-name">Nyota I Am the Seasons Series Figures</div>
+          <div class="item-price">₱600</div>
+        </div>
+        <div class="quantity-controls">
+          <button class="quantity-btn minus">-</button>
+          <span class="quantity">1</span>
+          <button class="quantity-btn plus">+</button>
+          <button class="remove-btn"><i class="fas fa-trash"></i></button>
+        </div>
+      </div>
+    </div>
+    
+    <div class="order-total">
+      <div class="total-line">
+        <span>Subtotal</span>
+        <span id="subtotal">₱1,907</span>
+      </div>
+      <div class="total-line">
+        <span>Shipping</span>
+        <span>₱99</span>
+      </div>
+      <div class="total-line final">
+        <span>Total</span>
+        <span id="totalAmount">₱2,006</span>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Right Panel - Checkout Form -->
+  <div class="checkout-form">
+    <div class="form-header">
+      <h2>Complete Your Order</h2>
+      <p>Fill in your details to complete your Nyota collection</p>
+    </div>
+    
+    <div class="progress-bar">
+      <div class="progress" id="progressBar"></div>
+    </div>
+    
+    <form id="checkoutForm">
+      <div class="form-group">
+        <label for="fullName" class="required"><i class="fas fa-user"></i> Full Name</label>
+        <input type="text" id="fullName" name="fullName" placeholder="Meow Meow">
+        <div class="error" id="nameError">Please enter a valid name (letters and spaces only)</div>
+      </div>
+
+      <div class="form-group">
+        <label for="email" class="required"><i class="fas fa-envelope"></i> Email Address</label>
+        <input type="email" id="email" name="email" placeholder="meow.meowww@example.com">
+        <div class="error" id="emailError">Please enter a valid email address</div>
+      </div>
+
+      <div class="form-group">
+        <label for="age" class="required"><i class="fas fa-birthday-cake"></i> Age</label>
+        <input type="number" id="age" name="age" min="1" max="120" placeholder="18">
+        <div class="error" id="ageError">You must be 18 or older to purchase collectibles</div>
+      </div>
+
+      <div class="form-group">
+        <label for="phone" class="required"><i class="fas fa-phone"></i> Mobile Number</label>
+        <input type="tel" id="phone" name="phone" placeholder="09171234567">
+        <div class="error" id="phoneError">Please enter a valid Philippine mobile number (09XXXXXXXXX)</div>
+      </div>
+
+      <div class="form-group">
+        <label for="region" class="required"><i class="fas fa-map-marker-alt"></i> Region</label>
+        <select id="region" name="region">
+          <option value="">Select Region</option>
+          <option value="NCR">National Capital Region (NCR)</option>
+          <option value="CAR">Cordillera Administrative Region (CAR)</option>
+          <option value="I">Ilocos Region (Region I)</option>
+          <option value="II">Cagayan Valley (Region II)</option>
+          <option value="III">Central Luzon (Region III)</option>
+          <option value="IV-A">CALABARZON (Region IV-A)</option>
+          <option value="IV-B">MIMAROPA (Region IV-B)</option>
+          <option value="V">Bicol Region (Region V)</option>
+          <option value="VI">Western Visayas (Region VI)</option>
+          <option value="VII">Central Visayas (Region VII)</option>
+          <option value="VIII">Eastern Visayas (Region VIII)</option>
+          <option value="IX">Zamboanga Peninsula (Region IX)</option>
+          <option value="X">Northern Mindanao (Region X)</option>
+          <option value="XI">Davao Region (Region XI)</option>
+          <option value="XII">SOCCSKSARGEN (Region XII)</option>
+          <option value="XIII">Caraga (Region XIII)</option>
+          <option value="BARMM">Bangsamoro (BARMM)</option>
+        </select>
+        <div class="error" id="regionError">Please select a region</div>
+      </div>
+
+      <div class="form-group">
+        <label for="city" class="required"><i class="fas fa-city"></i> City/Municipality</label>
+        <input type="text" id="city" name="city" placeholder="Mindaming City">
+        <div class="error" id="cityError">Please enter your city or municipality</div>
+      </div>
+
+      <div class="form-group">
+        <label for="address" class="required"><i class="fas fa-home"></i> Complete Address</label>
+        <textarea id="address" name="address" rows="2" placeholder="House No., Street, Barangay"></textarea>
+        <div class="error" id="addressError">Please enter your complete address</div>
+      </div>
+
+      <div class="form-group">
+        <label><i class="fas fa-credit-card"></i> Payment Method</label>
+        <div class="payment-methods">
+          <div class="payment-method" data-method="gcash">
+            <i class="fas fa-mobile-alt"></i><br>
+            GCash
+          </div>
+          <div class="payment-method" data-method="card">
+            <i class="fas fa-credit-card"></i><br>
+            Credit Card
+          </div>
+          <div class="payment-method" data-method="cod">
+            <i class="fas fa-money-bill-wave"></i><br>
+            Cash on Delivery
+          </div>
+        </div>
+        <input type="hidden" id="paymentMethod" name="paymentMethod">
+      </div>
+
+      <div class="age-warning">
+        <strong>Note:</strong> You must be 18 years or older to purchase Nyota PopMart collectibles.
+      </div>
+
+      <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p>Processing your order...</p>
+      </div>
+
+      <button type="submit" id="submitBtn">Complete My Collection</button>
+
+      <div class="success" id="successMessage">
+        Yay! Your Nyota collectibles are on the way! ✨
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.getElementById('checkoutForm');
+  const progressBar = document.getElementById('progressBar');
+  const totalAmount = document.getElementById('totalAmount');
+  const subtotal = document.getElementById('subtotal');
+  const paymentMethods = document.querySelectorAll('.payment-method');
+  const loading = document.getElementById('loading');
+  const submitBtn = document.getElementById('submitBtn');
+  
+  // Initialize cart with prices
+  const itemPrices = {
+    0: 600,  // First item
+    1: 600,  // Second item
+    2: 600   // Third item
+  };
+  
+  const shippingFee = 99;
+  
+  // Update progress bar based on form completion
+  function updateProgressBar() {
+    const inputs = form.querySelectorAll('input, select, textarea');
+    let filledCount = 0;
+    
+    inputs.forEach(input => {
+      if (input.value.trim() !== '' && input.id !== 'paymentMethod') {
+        filledCount++;
+      }
+    });
+    
+    // Add one if a payment method is selected
+    if (document.getElementById('paymentMethod').value !== '') {
+      filledCount++;
+    }
+    
+    const progress = (filledCount / (inputs.length)) * 100;
+    progressBar.style.width = `${progress}%`;
+  }
+  
+  // Add event listeners to form inputs to update progress
+  const formInputs = form.querySelectorAll('input, select, textarea');
+  formInputs.forEach(input => {
+    input.addEventListener('input', updateProgressBar);
+    input.addEventListener('change', updateProgressBar);
+  });
+  
+  // Initialize progress bar
+  updateProgressBar();
+  
+  // Cart functionality
+  function updateCart() {
+    let cartSubtotal = 0;
+    const cartItems = document.querySelectorAll('.cart-item');
+    
+    // Calculate total from items
+    cartItems.forEach((item, index) => {
+      const quantityElement = item.querySelector('.quantity');
+      if (quantityElement) {
+        const quantity = parseInt(quantityElement.textContent);
+        cartSubtotal += itemPrices[index] * quantity;
+      }
+    });
+    
+    // Update subtotal and total
+    subtotal.textContent = `₱${cartSubtotal.toLocaleString()}`;
+    totalAmount.textContent = `₱${(cartSubtotal + shippingFee).toLocaleString()}`;
+  }
+  
+  // Quantity controls
+  document.querySelectorAll('.quantity-btn').forEach(button => {
+    button.addEventListener('click', function() {
+      const item = this.closest('.cart-item');
+      const quantityElement = item.querySelector('.quantity');
+      let quantity = parseInt(quantityElement.textContent);
+      
+      if (this.classList.contains('plus')) {
+        quantity++;
+      } else if (this.classList.contains('minus') && quantity > 1) {
+        quantity--;
+      }
+      
+      quantityElement.textContent = quantity;
+      updateCart();
+    });
+  });
+  
+  // Remove item functionality
+  document.querySelectorAll('.remove-btn').forEach(button => {
+    button.addEventListener('click', function() {
+      const item = this.closest('.cart-item');
+      
+      // Add animation before removing
+      item.style.opacity = '0';
+      item.style.transform = 'translateX(-20px)';
+      
+      setTimeout(() => {
+        item.remove();
+        updateCart();
+      }, 300);
+    });
+  });
+  
+  // Payment method selection
+  paymentMethods.forEach(method => {
+    method.addEventListener('click', function() {
+      // Remove selected class from all methods
+      paymentMethods.forEach(m => m.classList.remove('selected'));
+      
+      // Add selected class to clicked method
+      this.classList.add('selected');
+      
+      // Update hidden input
+      document.getElementById('paymentMethod').value = this.getAttribute('data-method');
+      
+      updateProgressBar();
+    });
+  });
+  
+  // Form submission handler
+  form.addEventListener('submit', function(event) {
+    event.preventDefault();
+
+    // Reset previous errors
+    resetErrors();
+
+    // Validate all fields
+    const isNameValid = validateName();
+    const isEmailValid = validateEmail();
+    const isAgeValid = validateAge();
+    const isPhoneValid = validatePhone();
+    const isRegionValid = validateRegion();
+    const isCityValid = validateCity();
+    const isAddressValid = validateAddress();
+    const isPaymentValid = validatePayment();
+
+    // If all validations pass
+    if (isNameValid && isEmailValid && isAgeValid && isPhoneValid && 
+        isRegionValid && isCityValid && isAddressValid && isPaymentValid) {
+      
+      // Show loading animation
+      loading.style.display = 'block';
+      submitBtn.disabled = true;
+      
+      // Simulate processing delay
+      setTimeout(() => {
+        // Collect form data
+        const formData = {
+          fullName: document.getElementById('fullName').value.trim(),
+          email: document.getElementById('email').value.trim(),
+          age: document.getElementById('age').value,
+          phone: document.getElementById('phone').value.trim(),
+          region: document.getElementById('region').value,
+          city: document.getElementById('city').value.trim(),
+          address: document.getElementById('address').value.trim(),
+          paymentMethod: document.getElementById('paymentMethod').value,
+          orderTotal: totalAmount.textContent,
+          items: [],
+          timestamp: new Date().toISOString()
+        };
+        
+        // Add items to form data
+        const cartItems = document.querySelectorAll('.cart-item');
+        cartItems.forEach((item, index) => {
+          const itemName = item.querySelector('.item-name').textContent;
+          const quantity = parseInt(item.querySelector('.quantity').textContent);
+          const price = itemPrices[index];
+          
+          formData.items.push({
+            name: itemName,
+            quantity: quantity,
+            price: `₱${price}`,
+            subtotal: `₱${price * quantity}`
+          });
+        });
+        
+        // Add shipping to items
+        formData.items.push({
+          name: 'Shipping',
+          quantity: 1,
+          price: `₱${shippingFee}`,
+          subtotal: `₱${shippingFee}`
+        });
+
+        // Log to console
+        console.log('=== NYOTA POPMART ORDER DETAILS ===');
+        console.log('Customer Information:');
+        console.log(`Name: ${formData.fullName}`);
+        console.log(`Email: ${formData.email}`);
+        console.log(`Age: ${formData.age}`);
+        console.log(`Phone: ${formData.phone}`);
+        console.log(`Region: ${formData.region}`);
+        console.log(`City: ${formData.city}`);
+        console.log(`Address: ${formData.address}`);
+        console.log(`Payment Method: ${formData.paymentMethod}`);
+        console.log('\nOrder Items:');
+        formData.items.forEach(item => {
+          if (item.quantity > 0) {
+            console.log(`${item.name} x${item.quantity}: ${item.subtotal}`);
+          }
+        });
+        console.log(`Total: ${formData.orderTotal}`);
+        console.log(`Order Date: ${new Date(formData.timestamp).toLocaleString()}`);
+        console.log('===================================');
+
+        // Hide loading, show success
+        loading.style.display = 'none';
+        document.getElementById('successMessage').style.display = 'block';
+
+        // Reset form after successful submission
+        setTimeout(() => {
+          form.reset();
+          document.getElementById('successMessage').style.display = 'none';
+          submitBtn.disabled = false;
+          updateProgressBar();
+          
+          // Reset payment method selection
+          paymentMethods.forEach(m => m.classList.remove('selected'));
+          document.getElementById('paymentMethod').value = '';
+        }, 4000);
+      }, 2000);
+    } else {
+      // If validation fails, enable the button
+      submitBtn.disabled = false;
+    }
+  });
+
+  // Validation functions
+  function validateName() {
+    const nameInput = document.getElementById('fullName');
+    const nameError = document.getElementById('nameError');
+    const nameRegex = /^[a-zA-Z\s]{2,}$/;
+
+    if (!nameRegex.test(nameInput.value.trim())) {
+      nameError.style.display = 'block';
+      return false;
+    }
+    return true;
+  }
+
+  function validateEmail() {
+    const emailInput = document.getElementById('email');
+    const emailError = document.getElementById('emailError');
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(emailInput.value.trim())) {
+      emailError.style.display = 'block';
+      return false;
+    }
+    return true;
+  }
+
+  function validateAge() {
+    const ageInput = document.getElementById('age');
+    const ageError = document.getElementById('ageError');
+    const age = parseInt(ageInput.value);
+
+    if (isNaN(age) || age < 18) {
+      ageError.style.display = 'block';
+      return false;
+    }
+    return true;
+  }
+
+  function validatePhone() {
+    const phoneInput = document.getElementById('phone');
+    const phoneError = document.getElementById('phoneError');
+
+    // Philippine mobile number validation (09XXXXXXXXX)
+    const phoneRegex = /^09\d{9}$/;
+    const digitsOnly = phoneInput.value.replace(/\D/g, '');
+
+    if (!phoneRegex.test(digitsOnly)) {
+      phoneError.style.display = 'block';
+      return false;
+    }
+    return true;
+  }
+
+  function validateRegion() {
+    const regionInput = document.getElementById('region');
+    const regionError = document.getElementById('regionError');
+
+    if (regionInput.value === '') {
+      regionError.style.display = 'block';
+      return false;
+    }
+    return true;
+  }
+
+  function validateCity() {
+    const cityInput = document.getElementById('city');
+    const cityError = document.getElementById('cityError');
+
+    if (cityInput.value.trim() === '') {
+      cityError.style.display = 'block';
+      return false;
+    }
+    return true;
+  }
+
+  function validateAddress() {
+    const addressInput = document.getElementById('address');
+    const addressError = document.getElementById('addressError');
+
+    if (addressInput.value.trim() === '') {
+      addressError.style.display = 'block';
+      return false;
+    }
+    return true;
+  }
+  
+  function validatePayment() {
+    const paymentInput = document.getElementById('paymentMethod');
+    if (paymentInput.value === '') {
+      alert('Please select a payment method');
+      return false;
+    }
+    return true;
+  }
+
+  function resetErrors() {
+    const errorElements = document.querySelectorAll('.error');
+    errorElements.forEach(error => {
+      error.style.display = 'none';
+    });
+  }
+  
+  // Initialize cart total
+  updateCart();
+});
+</script>
+</body>
+</html>
